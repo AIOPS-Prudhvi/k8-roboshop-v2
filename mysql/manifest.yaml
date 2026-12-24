@@ -84,7 +84,7 @@ spec:
         image: prudhvi0906/mysql:v2
         args: ["--mysql-native-password=ON"]
         envFrom:
-        - ConfigMapRef:
+        - configMapRef:
             name: mysql  
         volumeMounts:
         - name: www
