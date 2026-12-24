@@ -1,11 +1,9 @@
-
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: catalogue
   namespace: roboshop
 data:
-  # property-like keys; each key maps to a simple value
   MONGO: "true"
   MONGO_URL: "mongodb://mongodb:27017/catalogue"
 ---
@@ -36,19 +34,18 @@ spec:
         component: catalogue
     spec:
       containers:
-        - name: mongodb
+        - name: catalogue
           image: prudhvi0906/catalogue:v2
           resources:
             requests:
               cpu: "100m"
               memory: "128Mi"
-          limits:
-            requests:
-              cpu: "100m"
-              memory: "128Mi"    
-          envFrom: 
-          - configMapRef: 
-              name: catalogue
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
+          envFrom:
+            - configMapRef:
+                name: catalogue
 ---
 apiVersion: v1
 kind: Service
@@ -65,6 +62,7 @@ spec:
     project: roboshop
     env: dev
     tier: backend-app
+    component: catalogue
   ports:
     - protocol: TCP
       port: 8080
@@ -88,9 +86,9 @@ spec:
   minReplicas: 1
   maxReplicas: 10
   metrics:
-  - type: Resource
-    resource:
-      name: cpu
-      target:
-        type: Utilization
-        averageUtilization: 50
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
