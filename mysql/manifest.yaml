@@ -72,7 +72,7 @@ spec:
     spec:
       containers:
       - name: nginx
-        image: mysql:7
+        image: prudhvi0906/mysql:v2
         volumeMounts:
         - name: www
           mountPath: /var/lib/mysql
