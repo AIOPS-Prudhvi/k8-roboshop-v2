@@ -1,0 +1,87 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-headless
+  namespace: roboshop
+  labels:
+    project: roboshop
+    env: dev
+    tier: database
+    component: redis
+spec:
+  ports:
+  - protocol: TCP
+    port: 6379
+    targetPort: 6379
+  clusterIP: None
+  selector:
+    project: roboshop
+    env: dev
+    tier: database
+    component: redis
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: roboshop
+  labels:
+    project: roboshop
+    env: dev
+    tier: database
+    component: redis
+spec:
+  ports:
+  - protocol: TCP
+    port: 6379
+    targetPort: 6379
+    name: redis
+  selector:
+    project: roboshop
+    env: dev
+    tier: database
+    component: redis    
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis
+  namespace: roboshop
+  labels:
+    project: roboshop
+    env: dev
+    tier: database
+    component: redis
+spec:
+  selector:
+    matchLabels:
+      project: roboshop
+      env: dev
+      tier: database
+      component: redis # has to match .spec.template.metadata.labels
+  serviceName: "redis-headless"
+  replicas: 1 # by default is 1
+  minReadySeconds: 10 # by default is 0
+  template:
+    metadata:
+      labels:
+        project: roboshop
+        env: dev
+        tier: database
+        component: redis # has to match .spec.selector.matchLabels
+    spec:
+      containers:
+      - name: nginx
+        image: redis:7
+        volumeMounts:
+        - name: www
+          mountPath: /data
+  volumeClaimTemplates:
+  - metadata:
+      name: www
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      storageClassName: "roboshop-ebs"
+      resources:
+        requests:
+          storage: 1Gi
