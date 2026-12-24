@@ -4,7 +4,6 @@ metadata:
   name: mysql
   namespace: roboshop
 data:
-  # property-like keys; each key maps to a simple value
   MYSQL_ROOT_PASSWORD: Roboshop@1
 ---
 apiVersion: v1
@@ -18,16 +17,16 @@ metadata:
     tier: database
     component: mysql
 spec:
-  ports:
-  - protocol: TCP
-    port: 3306
-    targetPort: 3306
   clusterIP: None
   selector:
     project: roboshop
     env: dev
     tier: database
     component: mysql
+  ports:
+    - protocol: TCP
+      port: 3306
+      targetPort: 3306
 ---
 apiVersion: v1
 kind: Service
@@ -40,16 +39,16 @@ metadata:
     tier: database
     component: mysql
 spec:
-  ports:
-  - protocol: TCP
-    port: 3306
-    targetPort: 3306
-    name: mysql
   selector:
     project: roboshop
     env: dev
     tier: database
-    component: mysql    
+    component: mysql
+  ports:
+    - name: mysql
+      protocol: TCP
+      port: 3306
+      targetPort: 3306
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -62,39 +61,39 @@ metadata:
     tier: database
     component: mysql
 spec:
+  serviceName: "mysql-headless"
+  replicas: 1
+  minReadySeconds: 10
   selector:
     matchLabels:
       project: roboshop
       env: dev
       tier: database
-      component: mysql # has to match .spec.template.metadata.labels
-  serviceName: "mysql-headless"
-  replicas: 1 # by default is 1
-  minReadySeconds: 10 # by default is 0
+      component: mysql
   template:
     metadata:
       labels:
         project: roboshop
         env: dev
         tier: database
-        component: mysql # has to match .spec.selector.matchLabels
+        component: mysql
     spec:
       containers:
-      - name: nginx
-        image: prudhvi0906/mysql:v2
-        args: ["--mysql-native-password=ON"]
-        envFrom:
-        - configMapRef:
-            name: mysql  
-        volumeMounts:
-        - name: www
-          mountPath: /var/lib/mysql
+        - name: mysql
+          image: prudhvi0906/mysql:v2
+          args: ["--mysql-native-password=ON"]
+          envFrom:
+            - configMapRef:
+                name: mysql
+          volumeMounts:
+            - name: www
+              mountPath: /var/lib/mysql
   volumeClaimTemplates:
-  - metadata:
-      name: www
-    spec:
-      accessModes: [ "ReadWriteOnce" ]
-      storageClassName: "roboshop-ebs"
-      resources:
-        requests:
-          storage: 1Gi
+    - metadata:
+        name: www
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: "roboshop-ebs"
+        resources:
+          requests:
+            storage: 1Gi
